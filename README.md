@@ -20,10 +20,60 @@ everything starting with `<leader>g` is a *git* action. Press `<leader>` and wai
 a popup of available keys for the current prefix, this is provided by `which-key.nvim`.
 
 ## Installation / Prerequisite 
-- [Neovim](https://github.com/neovim/neovim/blob/master/INSTALL.md)
+Install these before opening nvim on a new machine:
+
+| Tool | Needed for |
+| ---- | ---------- |
+| [Neovim](https://github.com/neovim/neovim/blob/master/INSTALL.md) 0.11+ | the editor itself |
+| git | lazy.nvim cloning plugins |
+| Node.js / npm | Mason installing `bashls`, `pyright`, `html`, `cssls`, `ts_ls` (skipped if npm is missing) |
+| C compiler | nvim-treesitter building parsers |
+| ripgrep | telescope live grep (`<leader>fg`) |
+| A [Nerd Font](https://www.nerdfonts.com) set in your terminal | icons in neo-tree, bufferline, lualine |
+
+### macOS
+1. Install the Xcode command line tools (git + C compiler):
+   ```sh
+   xcode-select --install
+   ```
+2. Install [Homebrew](https://brew.sh) (asks for your Mac password):
+   ```sh
+   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+   ```
+3. Add Homebrew to your PATH. The installer prints these under "Next steps"; for bash:
+   ```sh
+   echo 'eval "$(/opt/homebrew/bin/brew shellenv bash)"' >> ~/.bash_profile
+   eval "$(/opt/homebrew/bin/brew shellenv bash)"
+   ```
+   For zsh (the macOS default) use `~/.zprofile` and `brew shellenv zsh` instead.
+4. Install the tools:
+   ```sh
+   brew install neovim node ripgrep
+   brew install --cask font-jetbrains-mono-nerd-font
+   ```
+
+### Windows
+```sh
+winget install Neovim.Neovim Git.Git OpenJS.NodeJS.LTS BurntSushi.ripgrep.MSVC zig.zig
+```
+(`zig` is used as the C compiler for treesitter.)
+
+### Linux (Debian/Ubuntu)
+```sh
+sudo apt install neovim git nodejs npm ripgrep build-essential
+```
+Distro packages of Neovim are often too old; use the
+[official release](https://github.com/neovim/neovim/blob/master/INSTALL.md) if `nvim --version` is below 0.11.
+
+Check everything is found with `npm -v`, `rg --version` and `nvim --version` before continuing.
 
 ## Setup
 ### Step 1:
+### macOS
+```sh
+git clone git@github.com:RileyGatto/nvim ~/.config/nvim
+```
+
 ### Windows
 ```sh
 git clone git@github.com:RileyGatto/nvim C:\Users\{YOUR-USERNAME}\AppData\Local\nvim
@@ -36,7 +86,11 @@ git clone git@github.com:RileyGatto/nvim ~/.config/nvim
 ```
 
 ### Step 2:
-Open nvim
+Open nvim. lazy.nvim installs the plugins and Mason installs the language servers on first launch;
+run `:Lazy` and `:Mason` to watch progress, and `:checkhealth` if something is missing.
+
+Formatters used by conform.nvim (`stylua`, `black`, `prettier`, `clang-format`) are not installed
+automatically; add them from `:Mason`.
 
 ## Plugins
 Each plugin lives in its own file under `lua/config/plugins/` (named after the plugin), and is
@@ -76,7 +130,7 @@ wired up in [plugins.lua](lua/config/plugins.lua).
 + [neovim/nvim-lspconfig](https://dotfyle.com/plugins/neovim/nvim-lspconfig) - configures language servers for diagnostics, go-to-definition, hover docs, renaming, etc. (VSCode's language features)
 ### lsp-installer
 
-+ [williamboman/mason.nvim](https://dotfyle.com/plugins/williamboman/mason.nvim) - installs and manages language servers, linters and formatters (like VSCode's extension marketplace for language tooling), paired with `mason-lspconfig.nvim` to bridge installed servers into `nvim-lspconfig`
++ [mason-org/mason.nvim](https://dotfyle.com/plugins/mason-org/mason.nvim) - installs and manages language servers, linters and formatters (like VSCode's extension marketplace for language tooling), paired with `mason-lspconfig.nvim` to bridge installed servers into `nvim-lspconfig`
 ### marks
 
 + [ThePrimeagen/harpoon](https://dotfyle.com/plugins/ThePrimeagen/harpoon) - pins a short list of files for instant jumping back to, faster than re-searching with telescope
@@ -110,6 +164,10 @@ wired up in [plugins.lua](lua/config/plugins.lua).
 + lua_ls
 + omnisharp
 + pyright
++ ts_ls
+
+`bashls`, `cssls`, `html`, `pyright` and `ts_ls` are installed through npm, so they are only
+installed when Node.js is available (see Prerequisites).
 
 ## Updating / Maintaining
 
