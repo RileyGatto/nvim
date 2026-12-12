@@ -6,7 +6,12 @@ return {
     "hrsh7th/cmp-nvim-lsp",
   },
   config = function()
-    local lsp_servers = { "lua_ls", "bashls", "pyright", "clangd", "omnisharp", "html", "cssls", "ts_ls" }
+    local lsp_servers = { "lua_ls", "clangd", "omnisharp" }
+
+    -- These servers are installed through npm, so only request them when Node.js is available
+    if vim.fn.executable("npm") == 1 then
+      vim.list_extend(lsp_servers, { "bashls", "pyright", "html", "cssls", "ts_ls" })
+    end
 
     vim.diagnostic.config({
       virtual_text = { prefix = "--", spacing = 2 },
